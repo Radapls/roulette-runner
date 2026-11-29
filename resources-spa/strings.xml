@@ -10,7 +10,8 @@
 	<string id="DistanceTenKm" >10 KM</string>
 	<string id="DistanceFiveKm">5 KM</string>
 
-	<string id="GoRunLabel">¡A CORRER!</string>
-	<string id="YouWonLabel">Ganaste</string>
+
+	<string id="RestartLabel">Reiniciar</string>
+	<string id="BackLabel">Volver</string>
 
 </strings>

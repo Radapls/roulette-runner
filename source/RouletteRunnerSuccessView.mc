@@ -26,17 +26,18 @@ class RouletteConfettiParticle {
     }
 }
 
-// Full-screen celebration shown after the wheel stops, in the style of
-// Garmin's goal-achievement screens. Popped with the back key.
+// Shown after the wheel stops. The screen is split in two: restart on top,
+// back below. The winning distance sits in a pill on the divider between them.
 class RouletteSuccessView extends WatchUi.View {
     private var _particles as Lang.Array<RouletteConfettiParticle> = [];
+    // ponytail: one shared palette, instead of a fresh literal per burst
+    private var _colors as Lang.Array<Lang.Number> = [BRAND_GOLD, BRAND_GREEN, BRAND_RED, Graphics.COLOR_WHITE];
     private var _timer;
     private var _frame = 0;
-    private var _raysAngle = 0.0;
     private var _distance as Lang.String;
-    private var _youWonText;
-    private var _goRunText;
-    private var _runnerIcon;
+    private var _choice = 0;        // 0 = restart (top), 1 = back (bottom)
+    private var _restartLabel;
+    private var _backLabel;
 
     function initialize(distance as Lang.String) {
         View.initialize();
@@ -45,9 +46,8 @@ class RouletteSuccessView extends WatchUi.View {
     }
 
     function onShow() {
-        _youWonText = WatchUi.loadResource(Rez.Strings.YouWonLabel);
-        _goRunText = WatchUi.loadResource(Rez.Strings.GoRunLabel);
-        _runnerIcon = WatchUi.loadResource(Rez.Drawables.RunnerIcon);
+        _restartLabel = WatchUi.loadResource(Rez.Strings.RestartLabel);
+        _backLabel = WatchUi.loadResource(Rez.Strings.BackLabel);
         startConfetti();
     }
 
@@ -57,22 +57,22 @@ class RouletteSuccessView extends WatchUi.View {
         }
     }
 
-    function startConfetti() {
-        var colors = [
-            0xFFAA00, // yellow
-            0x00AAFF, // blue
-            0x00AA00, // green
-            0xFF00FF, // pink
-            0xFF5500, // orange
-            Graphics.COLOR_WHITE
-        ];
+    function current() {
+        return _choice;
+    }
 
+    function setChoice(index) {
+        _choice = index;
+        requestUpdate();
+    }
+
+    function startConfetti() {
         _particles = [];
 
         for (var i = 0; i < 36; i++) {
             _particles.add(new RouletteConfettiParticle(
                 (Math.rand() % 3) + 2,
-                colors[Math.rand() % colors.size()]
+                _colors[Math.rand() % _colors.size()]
             ));
         }
 
@@ -85,14 +85,6 @@ class RouletteSuccessView extends WatchUi.View {
     // Reuse the whole particle pool as one explosion at a random spot.
     // Every particle gets its own color so bursts read as multicolor.
     function launchBurst() {
-        var colors = [
-            0xFFAA00, // yellow
-            0x00AAFF, // blue
-            0x00AA00, // green
-            0xFF00FF, // pink
-            0xFF5500, // orange
-            Graphics.COLOR_WHITE
-        ];
         var burstX = ((Math.rand() % 101) - 50).toFloat() / 100.0;   // -0.5..0.5
         var burstY = ((Math.rand() % 101) - 70).toFloat() / 100.0;   // -0.7..0.3
 
@@ -105,14 +97,13 @@ class RouletteSuccessView extends WatchUi.View {
             particle.y = burstY;
             particle.velocityX = speed * Math.cos(angle);
             particle.velocityY = speed * Math.sin(angle);
-            particle.color = colors[Math.rand() % colors.size()];
+            particle.color = _colors[Math.rand() % _colors.size()];
             particle.life = 35 + (Math.rand() % 20);
         }
     }
 
     function advanceConfetti() {
         _frame++;
-        _raysAngle += 0.6;
 
         // Sequential fireworks: a new burst every ~1.8s
         if (_frame % 55 == 0) {
@@ -132,92 +123,46 @@ class RouletteSuccessView extends WatchUi.View {
         WatchUi.requestUpdate();
     }
 
-    // Slowly rotating fan of dim rays, the signature of Garmin's native
-    // celebration screens
-    function drawLightRays(dc, cx, cy, maxR) {
-        var rayCount = 12;
-        var spreadDeg = 360.0 / rayCount;
-        var halfWidth = spreadDeg * 0.18 * Math.PI / 180;
-
-        dc.setColor(0x443300, Graphics.COLOR_TRANSPARENT);
-        for (var i = 0; i < rayCount; i++) {
-            var a = (_raysAngle + i * spreadDeg) * Math.PI / 180;
-            dc.fillPolygon([
-                [cx, cy],
-                [cx + maxR * Math.cos(a - halfWidth), cy + maxR * Math.sin(a - halfWidth)],
-                [cx + maxR * Math.cos(a + halfWidth), cy + maxR * Math.sin(a + halfWidth)]
-            ]);
-        }
-    }
-
-    // Icon drops in from above and settles with a small overshoot bounce
-    function getIconY(centerY, h) {
-        var finalY = centerY + h * 0.24;
-        if (_frame >= 22) {
-            return finalY;
-        }
-
-        var fromY = centerY - h * 0.45;
-        var k = _frame / 22.0;
-        var c1 = 1.70158;
-        var c3 = c1 + 1.0;
-        var eased = 1.0 + c3 * Math.pow(k - 1.0, 3) + c1 * Math.pow(k - 1.0, 2);
-        return fromY + (finalY - fromY) * eased;
-    }
-
     function onUpdate(dc) {
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        var w = dc.getWidth();
+        var h = dc.getHeight();
+        var cx = w / 2;
+        var cy = h / 2;
+        var screenR = w < h ? w / 2 : h / 2;
+
+        dc.setColor(BRAND_INK, BRAND_INK);
         dc.clear();
 
-        var centerX = dc.getWidth() / 2;
-        var centerY = dc.getHeight() / 2;
-        var screenR = dc.getWidth() < dc.getHeight() ? dc.getWidth() / 2 : dc.getHeight() / 2;
-        var h = dc.getHeight();
-        var diagR = Math.sqrt(dc.getWidth() * dc.getWidth() + h * h) / 2;
+        // Divider between the two halves
+        dc.setColor(BRAND_GOLD_DIM, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawLine(0, cy, w, cy);
 
-        drawLightRays(dc, centerX, centerY, diagR);
+        // Restart in the top half, back in the bottom half; the selected one is brighter
+        drawOption(dc, cx, h * 0.18, h * 0.33, 0, _restartLabel, _choice == 0, h);
+        drawOption(dc, cx, h * 0.68, h * 0.82, 3, _backLabel, _choice == 1, h);
 
-        // Stacked message: "You won" / distance / "GO RUN!" / runner icon,
-        // positioned relative to the screen so it scales across devices
-        dc.setColor(Graphics.COLOR_YELLOW, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(
-            centerX,
-            centerY - h * 0.18,
-            Graphics.FONT_SYSTEM_MEDIUM,
-            _youWonText,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-        );
-
-        // Distance in the biggest font available: digits in NUMBER_HOT
-        // (number fonts carry no letters), "K" beside it in LARGE
-        dc.setColor(Graphics.COLOR_GREEN, Graphics.COLOR_TRANSPARENT);
-        var digits = _distance.substring(0, _distance.length() - 1);
-        var suffix = _distance.substring(_distance.length() - 1, _distance.length());
-        var bigFont = Graphics.FONT_SYSTEM_NUMBER_HOT;
-        var kFont = Graphics.FONT_SYSTEM_LARGE;
-        var numW = dc.getTextWidthInPixels(digits, bigFont);
-        var totalW = numW + dc.getTextWidthInPixels(suffix, kFont);
-        var startX = centerX - totalW / 2;
-        var distY = centerY - h * 0.02;
-        dc.drawText(startX, distY, bigFont, digits, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.drawText(startX + numW, distY, kFont, suffix, Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
-
+        // Winning distance in a bigger green pill on the divider
+        var font = Graphics.FONT_SYSTEM_LARGE;
+        var pillH = h * 0.18;
+        var pillW = dc.getTextWidthInPixels(_distance, font) + pillH * 1.6;
+        dc.setColor(BRAND_GREEN, Graphics.COLOR_TRANSPARENT);
+        dc.fillRoundedRectangle(cx - pillW / 2, cy - pillH / 2, pillW, pillH, pillH / 2);
+        dc.setColor(BRAND_GOLD, Graphics.COLOR_TRANSPARENT);
+        dc.setPenWidth(2);
+        dc.drawRoundedRectangle(cx - pillW / 2, cy - pillH / 2, pillW, pillH, pillH / 2);
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(
-            centerX,
-            centerY + h * 0.14,
-            Graphics.FONT_SYSTEM_SMALL,
-            _goRunText,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-        );
+        dc.drawText(cx, cy, font, _distance, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
 
-        if (_runnerIcon != null) {
-            var iconSize = 48;
-            var iconY = getIconY(centerY, h);
-            dc.drawBitmap(centerX - iconSize / 2, (iconY - iconSize / 2).toNumber(), _runnerIcon);
-        }
+        drawConfetti(dc, cx, cy, screenR);
+    }
 
-        drawConfetti(dc, centerX, centerY, screenR);
+    // One option: an icon with its label under it
+    function drawOption(dc, cx, iconY, labelY, kind, label, selected, h) {
+        dc.setColor(BRAND_GOLD, Graphics.COLOR_TRANSPARENT);
+        RouletteTheme.drawIcon(dc, kind, cx, iconY, h * 0.05);
+        dc.setColor(selected ? Graphics.COLOR_WHITE : 0xCFC6B0, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, labelY, Graphics.FONT_SYSTEM_SMALL, label, Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 
     function drawConfetti(dc, centerX, centerY, screenR) {
@@ -226,24 +171,61 @@ class RouletteSuccessView extends WatchUi.View {
             if (particle.life <= 0) {
                 continue;
             }
-            var particleX = centerX + particle.x * screenR;
-            var particleY = centerY + particle.y * screenR;
+            var particleX = (centerX + particle.x * screenR).toNumber();
+            var particleY = (centerY + particle.y * screenR).toNumber();
             var halfSize = particle.size;
 
+            // fillRectangle: no per-frame polygon array for each particle
             dc.setColor(particle.color, Graphics.COLOR_TRANSPARENT);
-            dc.fillPolygon([
-                [particleX - halfSize, particleY - halfSize],
-                [particleX + halfSize, particleY - halfSize],
-                [particleX + halfSize, particleY + halfSize],
-                [particleX - halfSize, particleY + halfSize]
-            ]);
+            dc.fillRectangle(particleX - halfSize, particleY - halfSize, halfSize * 2, halfSize * 2);
         }
     }
 }
 
 class RouletteSuccessDelegate extends WatchUi.BehaviorDelegate {
-    function initialize() {
+    private var _view;
+
+    function initialize(v) {
         BehaviorDelegate.initialize();
+        _view = v;
+    }
+
+    function onPreviousPage() {
+        _view.setChoice(0);
+        return true;
+    }
+
+    function onNextPage() {
+        _view.setChoice(1);
+        return true;
+    }
+
+    function onSelect() {
+        choose(_view.current());
+        return true;
+    }
+
+    // Touch: the top half restarts, the bottom half goes back; the middle pill does nothing
+    function onTap(clickEvent) {
+        var y = clickEvent.getCoordinates()[1];
+        var h = System.getDeviceSettings().screenHeight;
+        if (y < h * 0.42) {
+            choose(0);
+        } else if (y > h * 0.58) {
+            choose(1);
+        }
+        return true;
+    }
+
+    function choose(index) {
+        if (index == 0) {
+            // Restart: close the success screen and the wheel, back to the start screen
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        } else {
+            // Back: return to the wheel that shows the result
+            WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+        }
     }
 
     function onBack() {
