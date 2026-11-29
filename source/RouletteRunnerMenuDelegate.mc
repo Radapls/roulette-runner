@@ -7,7 +7,7 @@ public var randomIndex = 3;
 public var timer;
 public var isAnimating = false;
 public var animationFinished = false;
-public var interval = 33;        // ~30 fps
+public var interval = 50;        // Connect IQ's minimum timer interval (50 ms, about 20 fps)
 public var wheelOffset = 0.0;    // ball angle in degrees
 public var ballDrop = 0.0;       // 0 = ball on the outer rail, 1 = ball in the slot ring
 public var wheelRotation = 0.0;  // wheel angle in degrees; turns opposite to the ball

@@ -10,7 +10,9 @@ class RouletteRunnerDelegate extends WatchUi.BehaviorDelegate {
     function initialize(v as RouletteRunnerView) {
         BehaviorDelegate.initialize();
         mainView = v;
-        timer = new Timer.Timer();
+        if (timer == null) {
+            timer = new Timer.Timer();   // one timer shared by the spin and the confetti
+        }
     }
 
     function onKey(key) {

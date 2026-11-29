@@ -32,7 +32,6 @@ class RouletteSuccessView extends WatchUi.View {
     private var _particles as Lang.Array<RouletteConfettiParticle> = [];
     // ponytail: one shared palette, instead of a fresh literal per burst
     private var _colors as Lang.Array<Lang.Number> = [BRAND_GOLD, BRAND_GREEN, BRAND_RED, Graphics.COLOR_WHITE];
-    private var _timer;
     private var _frame = 0;
     private var _distance as Lang.String;
     private var _choice = 0;        // 0 = restart (top), 1 = back (bottom)
@@ -42,7 +41,6 @@ class RouletteSuccessView extends WatchUi.View {
     function initialize(distance as Lang.String) {
         View.initialize();
         _distance = distance;
-        _timer = new Timer.Timer();
     }
 
     function onShow() {
@@ -52,8 +50,8 @@ class RouletteSuccessView extends WatchUi.View {
     }
 
     function onHide() {
-        if (_timer != null) {
-            _timer.stop();
+        if (timer != null) {
+            timer.stop();
         }
     }
 
@@ -78,7 +76,10 @@ class RouletteSuccessView extends WatchUi.View {
 
         _frame = 0;
         launchBurst();
-        _timer.start(method(:advanceConfetti), 33, true);
+        if (timer == null) {
+            timer = new Timer.Timer();
+        }
+        timer.start(method(:advanceConfetti), 50, true);
         WatchUi.requestUpdate();
     }
 
