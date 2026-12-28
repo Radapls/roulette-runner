@@ -26,19 +26,26 @@
 				margin: 0;
 			}
 			body {
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				justify-content: center;
-				gap: clamp(1rem, 3svh, 2rem);
-				min-height: 100svh;
-				padding: 1.5rem;
+				display: grid;
+				grid-template-columns: minmax(0, 1fr);
+				justify-items: center;
 				background: var(--bg);
 				color: var(--ink);
 				font:
 					1rem/1.5 system-ui,
 					sans-serif;
 				text-align: center;
+			}
+			main {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: clamp(1rem, 3svh, 2rem);
+				min-height: 92svh;
+				/* the rotating square must not widen the page */
+				overflow: clip;
+				padding: 1.5rem;
 			}
 			h1 {
 				font-size: 0.8rem;
@@ -61,9 +68,13 @@
 				cursor: pointer;
 			}
 			#wheel {
+				overflow: hidden;
 				position: absolute;
 				inset: 0;
 				border-radius: 50%;
+				box-shadow:
+					0 0 0 2px var(--gold),
+					0 0 0 10px #2b190d;
 				transition: transform 4s cubic-bezier(0.15, 0.7, 0.1, 1);
 			}
 			#wheel span {
@@ -76,6 +87,10 @@
 			#hub {
 				position: absolute;
 				inset: 20%;
+				border: 2px solid var(--gold);
+				box-shadow:
+					0 0 0 3cqw #0f4a1f,
+					0 0 0 calc(3cqw + 2px) var(--gold);
 				display: grid;
 				place-content: center;
 				border-radius: 50%;
@@ -95,7 +110,8 @@
 			#spin::after {
 				content: '';
 				position: absolute;
-				top: -0.5rem;
+				top: -1rem;
+				z-index: 1;
 				left: calc(50% - 0.6rem);
 				border: 0.6rem solid transparent;
 				border-top: 1rem solid var(--gold);
@@ -140,9 +156,28 @@
 					transition: none;
 				}
 			}
+			.screens {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: center;
+				gap: 2rem;
+				max-width: 64rem;
+				padding: 2rem 0 4rem;
+				list-style: none;
+				color: var(--muted);
+				font-size: 0.85rem;
+			}
+			.screens img {
+				display: block;
+				width: 10rem;
+				height: 10rem;
+				margin-bottom: 0.75rem;
+				border-radius: 50%;
+			}
 		</style>
 	</head>
 	<body>
+		<main>
 		<h1>Roulette Runner</h1>
 		<button id="spin" type="button">
 			<span id="wheel" aria-hidden="true"></span>
@@ -165,6 +200,14 @@
 			<a href="https://github.com/Radapls/roulette-runner">Source</a> ·
 			<a href="https://radapls.com">radapls</a></small
 		>
+		</main>
+		<ul class="screens" aria-label="App screenshots">
+			<li><img src="screen-1.webp" width="248" height="248" alt="Start screen with the Spin button" />Spin</li>
+			<li><img src="screen-2.webp" width="248" height="248" alt="Distances button" />Distances</li>
+			<li><img src="screen-3.webp" width="248" height="248" alt="Distance list showing Marathon" />Your goal</li>
+			<li><img src="screen-4.webp" width="248" height="248" alt="Roulette wheel spinning" />The wheel</li>
+			<li><img src="screen-5.webp" width="248" height="248" alt="Result screen showing 3K" />Run it</li>
+		</ul>
 		<script>
 			const $ = (id) => document.getElementById(id);
 			const wheel = $('wheel');
@@ -177,9 +220,12 @@
 				const step = max === 5 ? 0.5 : 1;
 				pockets = Array.from({ length: max / step }, (_, i) => (i + 1) * step);
 				const slice = 360 / pockets.length;
-				const colors = pockets.map(
-					(_, i) => `${i % 2 ? '#1a1512' : '#b3221c'} ${i * slice}deg ${(i + 1) * slice}deg`,
-				);
+				// gold frets between pockets; an odd count ends on a green one so two reds never touch
+				const last = pockets.length - 1;
+				const colors = pockets.map((_, i) => {
+					const color = i === last && i % 2 === 0 ? '#0f4a1f' : i % 2 ? '#1a1512' : '#b3221c';
+					return `var(--gold) ${i * slice}deg ${i * slice + 0.6}deg, ${color} ${i * slice + 0.6}deg ${(i + 1) * slice}deg`;
+				});
 				wheel.style.background = `conic-gradient(from ${-slice / 2}deg, ${colors})`;
 				wheel.replaceChildren(
 					...pockets.map((km, i) => {
@@ -189,6 +235,12 @@
 						return label;
 					}),
 				);
+				// back to rest at once, so a pocket sits under the pointer
+				turn = 0;
+				wheel.style.transition = 'none';
+				wheel.style.transform = '';
+				wheel.offsetWidth;
+				wheel.style.transition = '';
 				clearTimeout(timer);
 				$('result').textContent = '?K';
 			}
