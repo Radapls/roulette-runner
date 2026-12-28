@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<!-- strap, side button, case -->
+	<path fill="#f0c040" d="M20 1h24l3 18H17zM17 45h30l-3 18H20z"/>
+	<rect x="52" y="27" width="7" height="10" rx="2" fill="#9b9084"/>
+	<circle cx="32" cy="32" r="23" fill="#100d0b" stroke="#9b9084" stroke-width="3"/>
+	<!-- face: a roulette wheel -->
+	<circle cx="32" cy="32" r="18" fill="#1a1512"/>
+	<path fill="#b3221c" d="M32 32V14a18 18 0 0 1 15.6 9zM32 32l15.6 9A18 18 0 0 1 32 50zM32 32l-15.6 9a18 18 0 0 1 0-18z"/>
+	<circle cx="32" cy="32" r="7" fill="#f5efe4"/>
+</svg>

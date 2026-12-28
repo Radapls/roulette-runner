@@ -9,161 +9,209 @@
 			content="A Garmin Connect IQ watch app that spins a roulette wheel to pick your next running distance."
 		/>
 		<link rel="canonical" href="https://roulette-runner.radapls.com/" />
+		<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 		<meta property="og:title" content="Roulette Runner" />
 		<meta property="og:description" content="Spin the wheel, run what it says." />
 		<meta property="og:url" content="https://roulette-runner.radapls.com/" />
 		<meta property="og:image" content="https://roulette-runner.radapls.com/watch.webp" />
 		<style>
 			:root {
-				--wood: #2b190d;
-				--felt: #0f4a1f;
+				--bg: #100d0b;
+				--ink: #f5efe4;
+				--muted: #9b9084;
 				--gold: #f0c040;
-				--red: #c31414;
-				--cream: #fdf6e3;
 			}
 			* {
 				box-sizing: border-box;
 				margin: 0;
 			}
 			body {
-				background: var(--wood);
-				color: var(--cream);
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: clamp(1rem, 3svh, 2rem);
+				min-height: 100svh;
+				padding: 1.5rem;
+				background: var(--bg);
+				color: var(--ink);
 				font:
-					1.05rem/1.6 system-ui,
+					1rem/1.5 system-ui,
 					sans-serif;
 				text-align: center;
 			}
-			section,
-			footer {
-				max-width: 64rem;
-				margin: 0 auto;
-				padding: 3rem 1.25rem;
-			}
 			h1 {
-				font-size: clamp(2.25rem, 8vw, 4rem);
-				line-height: 1.1;
-				color: var(--gold);
+				font-size: 0.8rem;
+				font-weight: 600;
+				letter-spacing: 0.4em;
+				text-transform: uppercase;
+				color: var(--muted);
 			}
-			h2 {
-				margin-bottom: 1.5rem;
-				color: var(--gold);
+			/* the wheel is the button */
+			#spin {
+				position: relative;
+				width: min(88vw, 58svh, 34rem);
+				aspect-ratio: 1;
+				container-type: size;
+				border: 0;
+				border-radius: 50%;
+				background: none;
+				color: inherit;
+				font: inherit;
+				cursor: pointer;
 			}
-			img {
-				max-width: 100%;
-				height: auto;
-				border-radius: 1rem;
+			#wheel {
+				position: absolute;
+				inset: 0;
+				border-radius: 50%;
+				transition: transform 4s cubic-bezier(0.15, 0.7, 0.1, 1);
 			}
-			.hero img {
-				margin: 2rem 0;
-			}
-			.button {
-				display: inline-block;
-				padding: 0.75rem 2rem;
-				border: 2px solid var(--gold);
-				border-radius: 999px;
-				background: var(--felt);
-				color: var(--cream);
+			#wheel span {
+				position: absolute;
+				inset: 0;
+				padding-top: 2.5cqw;
+				font-size: max(0.55rem, 2.6cqw);
 				font-weight: 700;
-				text-decoration: none;
 			}
-			.button:hover {
-				background: var(--red);
+			#hub {
+				position: absolute;
+				inset: 20%;
+				display: grid;
+				place-content: center;
+				border-radius: 50%;
+				background: var(--bg);
+			}
+			#result {
+				font-size: 14cqw;
+				font-weight: 800;
+				line-height: 1;
+				font-variant-numeric: tabular-nums;
+			}
+			#hint {
+				color: var(--muted);
+				font-size: 0.85rem;
+			}
+			/* pointer at twelve o'clock */
+			#spin::after {
+				content: '';
+				position: absolute;
+				top: -0.5rem;
+				left: calc(50% - 0.6rem);
+				border: 0.6rem solid transparent;
+				border-top: 1rem solid var(--gold);
+			}
+			.goals {
+				display: flex;
+				gap: 0.25rem;
+			}
+			.goals button {
+				padding: 0.4rem 1rem;
+				border: 0;
+				border-radius: 999px;
+				background: none;
+				color: var(--muted);
+				font: inherit;
+				cursor: pointer;
+			}
+			.goals button[aria-pressed='true'] {
+				background: var(--ink);
+				color: var(--bg);
 			}
 			a {
 				color: var(--gold);
+				text-underline-offset: 0.3em;
 			}
-			ol,
-			ul {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-				gap: 1.25rem;
-				padding: 0;
-				list-style: none;
+			.get {
+				font-size: 1.1rem;
+				font-weight: 600;
 			}
-			ul li {
-				padding: 1rem;
-				border: 1px solid var(--gold);
-				border-radius: 1rem;
+			small {
+				color: var(--muted);
 			}
-			ul b {
-				display: block;
-				color: var(--gold);
-				font-size: 1.25rem;
+			small a {
+				color: inherit;
 			}
-			ol {
-				grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+			:focus-visible {
+				outline: 2px solid var(--gold);
+				outline-offset: 4px;
 			}
-			@media (max-width: 600px) {
-				.hero img {
-					aspect-ratio: 1;
-					object-fit: cover;
+			@media (prefers-reduced-motion: reduce) {
+				#wheel {
+					transition: none;
 				}
 			}
 		</style>
 	</head>
 	<body>
-		<main>
-			<section class="hero">
-				<h1>Roulette Runner</h1>
-				<p>Can't decide how far to run? Spin the wheel on your Garmin and run what it says.</p>
-				<img
-					src="watch.webp"
-					width="1000"
-					height="625"
-					alt="Garmin watch showing a roulette wheel with running distances"
-				/>
-				<p>
-					<a class="button" href="https://apps.garmin.com/apps/f1deb7f3-7bf7-4501-8f03-f4256d4ac656"
-						>Get it on Connect IQ</a
-					>
-				</p>
-			</section>
+		<h1>Roulette Runner</h1>
+		<button id="spin" type="button">
+			<span id="wheel" aria-hidden="true"></span>
+			<span id="hub">
+				<span id="result" aria-live="polite">?K</span>
+				<span id="hint">Tap to spin</span>
+			</span>
+		</button>
+		<div class="goals" role="group" aria-label="Training goal">
+			<button type="button" data-max="5">5K</button>
+			<button type="button" data-max="10">10K</button>
+			<button type="button" data-max="21" aria-pressed="true">Half</button>
+			<button type="button" data-max="42">Marathon</button>
+		</div>
+		<a class="get" href="https://apps.garmin.com/apps/f1deb7f3-7bf7-4501-8f03-f4256d4ac656"
+			>Get it on your Garmin</a
+		>
+		<small
+			>Forerunner, Fenix and Epix ·
+			<a href="https://github.com/Radapls/roulette-runner">Source</a> ·
+			<a href="https://radapls.com">radapls</a></small
+		>
+		<script>
+			const $ = (id) => document.getElementById(id);
+			const wheel = $('wheel');
+			let pockets = [];
+			let turn = 0;
+			let timer;
 
-			<section>
-				<h2>How it works</h2>
-				<ol>
-					<li><img src="step-1.webp" width="500" height="500" alt="Step 1: spin the roulette" /></li>
-					<li>
-						<img src="step-2.webp" width="500" height="500" alt="Step 2: pick a custom distance" />
-					</li>
-					<li>
-						<img
-							src="step-3.webp"
-							width="500"
-							height="500"
-							alt="Step 3: choose Marathon, Half Marathon, 10K or 5K"
-						/>
-					</li>
-					<li><img src="step-4.webp" width="500" height="500" alt="Step 4: let it spin" /></li>
-					<li>
-						<img src="step-5.webp" width="500" height="500" alt="Step 5: restart or go back" />
-					</li>
-				</ol>
-			</section>
+			// same ranges as the watch app: whole kilometres, half steps for 5K
+			function load(max) {
+				const step = max === 5 ? 0.5 : 1;
+				pockets = Array.from({ length: max / step }, (_, i) => (i + 1) * step);
+				const slice = 360 / pockets.length;
+				const colors = pockets.map(
+					(_, i) => `${i % 2 ? '#1a1512' : '#b3221c'} ${i * slice}deg ${(i + 1) * slice}deg`,
+				);
+				wheel.style.background = `conic-gradient(from ${-slice / 2}deg, ${colors})`;
+				wheel.replaceChildren(
+					...pockets.map((km, i) => {
+						const label = document.createElement('span');
+						label.textContent = km;
+						label.style.transform = `rotate(${i * slice}deg)`;
+						return label;
+					}),
+				);
+				clearTimeout(timer);
+				$('result').textContent = '?K';
+			}
 
-			<section>
-				<h2>Pick your training goal</h2>
-				<ul>
-					<li><b>5K</b>0.5K to 5K</li>
-					<li><b>10K</b>1K to 10K</li>
-					<li><b>Half Marathon</b>1K to 21K</li>
-					<li><b>Marathon</b>1K to 42K</li>
-				</ul>
-			</section>
+			$('spin').addEventListener('click', () => {
+				const pick = Math.floor(Math.random() * pockets.length);
+				// five full turns, ending with the picked pocket under the pointer
+				turn = (Math.ceil(turn / 360) + 5) * 360 - pick * (360 / pockets.length);
+				wheel.style.transform = `rotate(${turn}deg)`;
+				$('result').textContent = '…';
+				clearTimeout(timer);
+				const wait = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 4000;
+				timer = setTimeout(() => ($('result').textContent = `${pockets[pick]}K`), wait);
+			});
 
-			<section>
-				<h2>Your watch</h2>
-				<p>
-					Works on Forerunner 165, 255, 265, 570, 955, 965 and 970, Fenix 7, 7 Pro, 8 and E, and
-					Epix 2 and 2 Pro. Available in English, Spanish and Portuguese.
-				</p>
-			</section>
-		</main>
-		<footer>
-			<p>
-				Open source (MIT) on <a href="https://github.com/Radapls/roulette-runner">GitHub</a>. Made by
-				<a href="https://radapls.com">Juan Felipe Rada</a>.
-			</p>
-		</footer>
+			const goals = document.querySelectorAll('.goals button');
+			for (const goal of goals) {
+				goal.addEventListener('click', () => {
+					for (const other of goals) other.setAttribute('aria-pressed', other === goal);
+					load(Number(goal.dataset.max));
+				});
+			}
+			load(21);
+		</script>
 	</body>
 </html>
