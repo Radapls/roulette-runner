@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Roulette Runner: spin for your next run distance</title>
+		<meta
+			name="description"
+			content="A Garmin Connect IQ watch app that spins a roulette wheel to pick your next running distance."
+		/>
+		<link rel="canonical" href="https://roulette-runner.radapls.com/" />
+		<meta property="og:title" content="Roulette Runner" />
+		<meta property="og:description" content="Spin the wheel, run what it says." />
+		<meta property="og:url" content="https://roulette-runner.radapls.com/" />
+		<meta property="og:image" content="https://roulette-runner.radapls.com/watch.webp" />
+		<style>
+			:root {
+				--wood: #2b190d;
+				--felt: #0f4a1f;
+				--gold: #f0c040;
+				--red: #c31414;
+				--cream: #fdf6e3;
+			}
+			* {
+				box-sizing: border-box;
+				margin: 0;
+			}
+			body {
+				background: var(--wood);
+				color: var(--cream);
+				font:
+					1.05rem/1.6 system-ui,
+					sans-serif;
+				text-align: center;
+			}
+			section,
+			footer {
+				max-width: 64rem;
+				margin: 0 auto;
+				padding: 3rem 1.25rem;
+			}
+			h1 {
+				font-size: clamp(2.25rem, 8vw, 4rem);
+				line-height: 1.1;
+				color: var(--gold);
+			}
+			h2 {
+				margin-bottom: 1.5rem;
+				color: var(--gold);
+			}
+			img {
+				max-width: 100%;
+				height: auto;
+				border-radius: 1rem;
+			}
+			.hero img {
+				margin: 2rem 0;
+			}
+			.button {
+				display: inline-block;
+				padding: 0.75rem 2rem;
+				border: 2px solid var(--gold);
+				border-radius: 999px;
+				background: var(--felt);
+				color: var(--cream);
+				font-weight: 700;
+				text-decoration: none;
+			}
+			.button:hover {
+				background: var(--red);
+			}
+			a {
+				color: var(--gold);
+			}
+			ol,
+			ul {
+				display: grid;
+				grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+				gap: 1.25rem;
+				padding: 0;
+				list-style: none;
+			}
+			ul li {
+				padding: 1rem;
+				border: 1px solid var(--gold);
+				border-radius: 1rem;
+			}
+			ul b {
+				display: block;
+				color: var(--gold);
+				font-size: 1.25rem;
+			}
+			ol {
+				grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+			}
+			@media (max-width: 600px) {
+				.hero img {
+					aspect-ratio: 1;
+					object-fit: cover;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<section class="hero">
+				<h1>Roulette Runner</h1>
+				<p>Can't decide how far to run? Spin the wheel on your Garmin and run what it says.</p>
+				<img
+					src="watch.webp"
+					width="1000"
+					height="625"
+					alt="Garmin watch showing a roulette wheel with running distances"
+				/>
+				<p>
+					<a class="button" href="https://apps.garmin.com/apps/f1deb7f3-7bf7-4501-8f03-f4256d4ac656"
+						>Get it on Connect IQ</a
+					>
+				</p>
+			</section>
+
+			<section>
+				<h2>How it works</h2>
+				<ol>
+					<li><img src="step-1.webp" width="500" height="500" alt="Step 1: spin the roulette" /></li>
+					<li>
+						<img src="step-2.webp" width="500" height="500" alt="Step 2: pick a custom distance" />
+					</li>
+					<li>
+						<img
+							src="step-3.webp"
+							width="500"
+							height="500"
+							alt="Step 3: choose Marathon, Half Marathon, 10K or 5K"
+						/>
+					</li>
+					<li><img src="step-4.webp" width="500" height="500" alt="Step 4: let it spin" /></li>
+					<li>
+						<img src="step-5.webp" width="500" height="500" alt="Step 5: restart or go back" />
+					</li>
+				</ol>
+			</section>
+
+			<section>
+				<h2>Pick your training goal</h2>
+				<ul>
+					<li><b>5K</b>0.5K to 5K</li>
+					<li><b>10K</b>1K to 10K</li>
+					<li><b>Half Marathon</b>1K to 21K</li>
+					<li><b>Marathon</b>1K to 42K</li>
+				</ul>
+			</section>
+
+			<section>
+				<h2>Your watch</h2>
+				<p>
+					Works on Forerunner 165, 255, 265, 570, 955, 965 and 970, Fenix 7, 7 Pro, 8 and E, and
+					Epix 2 and 2 Pro. Available in English, Spanish and Portuguese.
+				</p>
+			</section>
+		</main>
+		<footer>
+			<p>
+				Open source (MIT) on <a href="https://github.com/Radapls/roulette-runner">GitHub</a>. Made by
+				<a href="https://radapls.com">Juan Felipe Rada</a>.
+			</p>
+		</footer>
+	</body>
+</html>
